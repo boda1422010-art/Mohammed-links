@@ -52,7 +52,6 @@ h1{color:#fff;font-size:28px;font-weight:800;margin-bottom:6px}
 const el = document.getElementById('viewCount');
 const START = 730;
 
-// انيميشن من 730 لحد الرقم النهائي في ثانيتين
 function animateCount(target){
   if(!Number.isFinite(target) || target < START) target = START;
   const duration = 2000;
@@ -68,13 +67,14 @@ function animateCount(target){
   requestAnimationFrame(step);
 }
 
-// كل فتحة للموقع = +1 عالمي، وبيسمع في كل الاجهزة
-// شيلنا create و sessionStorage عشان هما اللي كانوا بيبوظوا العد
-fetch('https://abacus.jasoncameron.dev/hit/moyass2-final-v5/views?t=' + Date.now())
+// كل فتحة = +1 عالمي
+// العداد في السيرفر بيبدأ من 0، فبنجمع عليه 730
+fetch('https://abacus.jasoncameron.dev/hit/moyass2-final-v6/views', {cache: 'no-store'})
   .then(r => r.json())
   .then(d => {
-    let total = Number(d.value);
-    if(!Number.isFinite(total)) total = START;
+    let hits = Number(d.value);
+    if(!Number.isFinite(hits)) hits = 0;
+    let total = START + hits; // دي كانت الغلطة، كنت ناسي +730
     animateCount(total);
   })
   .catch(() => animateCount(START));
