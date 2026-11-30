@@ -50,9 +50,12 @@ h1{color:#fff;font-size:28px;font-weight:800;margin-bottom:6px}
 
 <script>
 const el = document.getElementById('viewCount');
+const NAMESPACE = 'moyass2-final-v4';
+const KEY = 'views';
 
-// انيميشن من 1 لحد الرقم النهائي في ثانيتين
 function animateCount(target){
+  // حماية من NaN - لو الرقم مش سليم خليه 730
+  if(!Number.isFinite(target) || target < 1) target = 730;
   const duration = 2000;
   const startTime = performance.now();
   function step(now){
@@ -66,30 +69,27 @@ function animateCount(target){
   requestAnimationFrame(step);
 }
 
-// منع العد مرتين لو الصفحة اتعملها reload سريع
-if(!sessionStorage.getItem('counted_this_visit')){
-  sessionStorage.setItem('counted_this_visit', '1');
+async function startCounter(){
+  try{
+    // 1. انشاء العداد بـ 730 اول مرة بس
+    await fetch(`https://abacus.jasoncameron.dev/create/${NAMESPACE}/${KEY}/730`);
+  }catch(e){}
 
-  // ده السطر اللي بيزود 1 عالمي وبيسمع في كل الاجهزة
-  fetch('https://countapi.mileshilliard.com/api/v1/hit/moyass2-final/mohamed-yasser-views')
-    .then(r => r.json())
-    .then(d => {
-      // اول مرة العداد بيبدأ من 0، فبنزود عليه 730
-      let total = 730 + d.value;
-      animateCount(total);
-    })
-    .catch(() => {
-      animateCount(730);
-    });
-} else {
-  // لو عملت refresh في نفس الزيارة، هات الرقم من غير ما تزود
-  fetch('https://countapi.mileshilliard.com/api/v1/get/moyass2-final/mohamed-yasser-views')
-    .then(r => r.json())
-    .then(d => {
-      animateCount(730 + d.value);
-    })
-    .catch(() => animateCount(730));
+  try{
+    // 2. زود 1 عالمي - دي اللي بتسمع في كل التليفونات
+    const res = await fetch(`https://abacus.jasoncameron.dev/hit/${NAMESPACE}/${KEY}`);
+    const data = await res.json();
+    console.log('Counter data:', data);
+    // لو القيمة مش موجودة، اعتبرها 730
+    let total = Number(data.value);
+    if(!Number.isFinite(total)) total = 730;
+    animateCount(total);
+  }catch(e){
+    animateCount(730);
+  }
 }
+
+startCounter();
 </script>
 </body>
 </html>
